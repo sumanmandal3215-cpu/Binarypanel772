@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Crypto & INR Premium Panel Engine</title>
+    
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+        body {
+            background-color: #020617;
+            color: #f3f4f6;
+            font-family: sans-serif;
+            padding-bottom: 100px;
+        }
+        .app-container {
+            max-width: 450px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+        .header-flex {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin: 15px 0;
+        }
+        .title-main {
+            font-size: 20px;
+            color: #06b6d4;
+            font-weight: bold;
+        }
+        .uid-text {
+            color: #64748b;
+            font-family: monospace;
+            font-size: 12px;
+        }
+        .badge-live {
+            background: rgba(16, 185, 129, 0.2);
+            color: #10b981;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+        .glass-panel {
+            background: #1e293b;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+        .panel-label {
+            text-transform: uppercase;
+            color: #94a3b8;
+            font-size: 11px;
+            font-weight: bold;
+            margin-bottom: 12px;
+        }
+        .balance-grid {
+            display: flex;
+            gap: 10px;
+        }
+        .balance-col {
+            flex: 1;
+        }
+        .balance-box-inr {
+            background: rgba(16, 185, 129, 0.1);
+            border: 1px solid #10b981;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .balance-box-usdt {
+            background: rgba(6, 182, 212, 0.1);
+            border: 1px solid #06b6d4;
+            border-radius: 12px;
+            padding: 15px;
+        }
+        .glow-green { color: #10b981; font-size: 22px; font-weight: bold; font-family: monospace; margin-top: 5px; }
+        .glow-blue { color: #06b6d4; font-size: 22px; font-weight: bold; font-family: monospace; margin-top: 5px; }
+        
+        .comm-bar {
+            margin-top: 15px;
+            padding-top: 10px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+        }
+        .btn-row {
+            display: flex;
+            gap: 10px;
+        }
+        .btn-core {
+            flex: 1;
+            border: none;
+            padding: 12px;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            color: #000000;
+        }
+        .btn-green { background: #10b981; }
+        .btn-blue { background: #06b6d4; }
+
+        #notification-box {
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .placeholder-text {
+            text-align: center;
+            color: #64748b;
+            padding: 20px;
+            font-size: 12px;
+        }
+        .msg-card {
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            font-size: 12px;
+            background: #0f172a;
+        }
+        .msg-inr { border-left: 4px solid #10b981; }
+        .msg-usdt { border-left: 4px solid #06b6d4; }
+        .msg-top-row { display: flex; justify-content: space-between; font-weight: bold; margin-bottom: 4px; }
+        .msg-bottom-row { display: flex; justify-content: space-between; color: #94a3b8; font-size: 11px; }
+
+        .input-field {
+            width: 100%;
+            background: #0f172a;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 8px;
+            padding: 10px;
+            font-size: 12px;
+            color: #ffffff;
+            margin-bottom: 10px;
+            outline: none;
+        }
+        .w-btn-submit {
+            width: 100%;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            font-size: 12px;
+            cursor: pointer;
+            color: #000;
+            margin-top: 5px;
+            margin-bottom: 15px;
+        }
+
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: #0f172a;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            padding: 10px 0;
+            z-index: 999;
+        }
+        .nav-btn {
+            background: none;
+            border: none;
+            color: #64748b;
+            font-size: 12px;
+            font-weight: bold;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 50%;
+            cursor: pointer;
+        }
+        .nav-btn.active-dashboard { color: #06b6d4 !important; }
+        .nav-btn.active-withdraw { color: #f59e0b !important; }
+        .hide-screen { display: none !important; }
+    </style>
+</head>
+<body>
+
+    <div class="app-container">
+
+        <div class="header-flex">
+            <div>
+                <div class="title-main">JEET_LIVE_PANEL</div>
+                <div class="uid-text" id="user-display-id">UID: Loading...</div>
+            </div>
+            <div class="badge-live">Live</div>
+        </div>
+
+        <div id="tab-dashboard">
+            <div class="glass-panel">
+                <div class="panel-label">Central Secure Vault</div>
+                <div class="balance-grid">
+                    <div class="balance-col">
+                        <div class="balance-box-inr">
+                            <div style="font-size:12px; color:#94a3b8;">Total INR</div>
+                            <div class="glow-green" id="inr-balance">₹0.00</div>
+                        </div>
+                    </div>
+                    <div class="balance-col">
+                        <div class="balance-box-usdt">
+                            <div style="font-size:12px; color:#94a3b8;">USDT TRC20</div>
+                            <div class="glow-blue" id="usdt-balance">$0.00</div>
+                        </div>
+                    </div>
+                </div>
+                <div class="comm-bar">
+                    <span style="color:#94a3b8;">Auto Comm. (1-2%)</span>
+                    <span style="color:#f59e0b; font-weight:bold;" id="fee-pool">Saved: ₹0.00</span>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <div class="panel-label">Manual Test Trigger</div>
+                <div class="btn-row">
+                    <button onclick="triggerDeposit('INR')" class="btn-core btn-green">+ Add Fake INR</button>
+                    <button onclick="triggerDeposit('USDT')" class="btn-core btn-blue">+ Add Fake USDT</button>
+                </div>
+            </div>
+
+            <div class="glass-panel">
+                <div class="panel-label" style="display:flex; justify-content:space-between;">
+                    <span>Live Account Feed (5-10s)</span>
+                    <span id="log-count" style="background:#334155; padding:2px 6px; border-radius:4px;">0</span>
+                </div>
+                <div id="notification-box">
+                    <div class="placeholder-text">Waiting for dynamic server stream feed...</div>
+                </div>
+            </div>
+        </div>
+
+        <div id="tab-withdraw" class="hide-screen">
+            <div class="glass-panel">
+                <div class="title-main" style="color:#f59e0b; font-size:18px; margin-bottom:15px;">Withdrawal Gateway</div>
+
+                <div style="margin-bottom:10px; font-size:12px; color:#10b981; font-weight:bold;">UPI Transfer</div>
+                <input type="text" id="w-upi-id" placeholder="Enter UPI ID (e.g., user@paytm)" class="input-field">
+                <input type="number" id="w-upi-amt" placeholder="Amount (INR)" class="input-field">
+                <button onclick="sendWithdraw('UPI')" class="w-btn-submit btn-green">Request UPI Out</button>
+
+                <div style="margin-bottom:10px; font-size:12px; color:#06b6d4; font-weight:bold; margin-top:10px;">USDT TRC-20</div>
+                <input type="text" id="w-trc-addr" placeholder="Enter TRC20 Wallet Address" class="input-field">
+                <input type="number" id="w-trc-amt" placeholder="Amount (USDT)" class="input-field">
+                <button onclick="sendWithdraw('TRC20')" class="w-btn-submit btn-blue">Request Crypto Out</button>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="bottom-nav">
+        <button onclick="switchAppTab('dashboard')" id="btn-nav-dash" class="nav-btn active-dashboard">
+            <span style="font-size:16px;">📊</span><span>Dashboard</span>
+        </button>
+        <button onclick="switchAppTab('withdraw')" id="btn-nav-with" class="nav-btn">
+            <span style="font-size:16px;">💵</span><span>Withdraw</span>
+        </button>
+    </div>
+
+    <script>
+        let inrBalance = 0;
+        let usdtBalance = 0;
+        let poolCommission = 0;
+        let myUID = "";
+
+        const nodes = ["Node-Alpha", "Pool-X", "MultiSig-Whale", "Gateway-Sub", "Terminal-Cluster"];
+
+        window.onload = function() {
+            // Setup static random user identity
+            let savedUID = localStorage.getItem('jeet_uid_final');
+            if (!savedUID) {
+                savedUID = 'UID-' + Math.floor(100000 + Math.random() * 900000);
+                localStorage.setItem('jeet_uid_final', savedUID);
+            }
+            myUID = savedUID;
+            document.getElementById('user-display-id').innerText = `UID: ${myUID}`;
+
+            // Fire up continuous stream immediately 
+            startAutoNotificationLoop();
+        };
+
+        function switchAppTab(target) {
+            const dashTab = document.getElementById('tab-dashboard');
+            const withTab = document.getElementById('tab-withdraw');
+            const dashBtn = document.getElementById('btn-nav-dash');
+            const withBtn = document.getElementById('btn-nav-with');
+
+            if (target === 'dashboard') {
+                dashTab.classList.remove('hide-screen');
+                withTab.classList.add('hide-screen');
+                dashBtn.className = "nav-btn active-dashboard";
+                withBtn.className = "nav-btn";
+            } else {
+                dashTab.classList.add('hide-screen');
+                withTab.classList.remove('hide-screen');
+                dashBtn.className = "nav-btn";
+                withBtn.className = "nav-btn active-withdraw";
+            }
+        }
+
+        function triggerDeposit(currency) {
+            let rawAmt = (currency === 'INR') ? 
+                Math.floor(Math.random() * (60000 - 400 + 1)) + 400 : 
+                Math.floor(Math.random() * (2000 - 10 + 1)) + 10;
+
+            const randomFeePercent = (Math.random() * (2 - 1) + 1).toFixed(2);
+            const feeCost = rawAmt * (randomFeePercent / 100);
+            const netCredited = rawAmt - feeCost;
+            const selectedNode = nodes[Math.floor(Math.random() * nodes.length)];
+
+            const box = document.getElementById('notification-box');
+            if (box.innerHTML.includes('Waiting for')) { box.innerHTML = ''; }
+
+            let htmlTemplate = '';
+            if (currency === 'INR') {
+                inrBalance += netCredited;
+                poolCommission += feeCost;
+                document.getElementById('inr-balance').innerText = '₹' + inrBalance.toFixed(2);
+                document.getElementById('fee-pool').innerText = `Saved: ₹` + poolCommission.toFixed(2);
+
+                htmlTemplate = `
+                    <div class="msg-card msg-inr">
+                        <div class="msg-top-row" style="color:#10b981;">
+                            <span>🟢 INR INFLOW (${selectedNode})</span>
+                            <strong>+₹${rawAmt.toFixed(2)}</strong>
+                        </div>
+                        <div class="msg-bottom-row">
+                            <span>Fee (${randomFeePercent}%): ₹${feeCost.toFixed(2)}</span>
+                            <span style="color:#10b981; font-weight:bold;">Net: +₹${netCredited.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            } else {
+                usdtBalance += netCredited;
+                document.getElementById('usdt-balance').innerText = '$' + usdtBalance.toFixed(2);
+
+                htmlTemplate = `
+                    <div class="msg-card msg-usdt">
+                        <div class="msg-top-row" style="color:#06b6d4;">
+                            <span>🔵 USDT TRC20 INFLOW (${selectedNode})</span>
+                            <strong>+$${rawAmt.toFixed(2)}</strong>
+                        </div>
+                        <div class="msg-bottom-row">
+                            <span>Fee (${randomFeePercent}%): $${feeCost.toFixed(2)}</span>
+                            <span style="color:#06b6d4; font-weight:bold;">Net: +$${netCredited.toFixed(2)}</span>
+                        </div>
+                    </div>
+                `;
+            }
+
+            box.insertAdjacentHTML('afterbegin', htmlTemplate);
+            document.getElementById('log-count').innerText = box.children.length;
+        }
+
+        function startAutoNotificationLoop() {
+            function repeat() {
+                let randomTime = Math.floor(Math.random() * (10000 - 5000 + 1)) + 5000; 
+                setTimeout(() => {
+                    const randomCoin = Math.random() > 0.5 ? 'INR' : 'USDT';
+                    triggerDeposit(randomCoin);
+                    repeat(); 
+                }, randomTime);
+            }
+            repeat();
+        }
+
+        function sendWithdraw(methodType) {
+            let amount = 0;
+            let destAddress = "";
+
+            if (methodType === 'UPI') {
+                destAddress = document.getElementById('w-upi-id').value.trim();
+                amount = document.getElementById('w-upi-amt').value;
+                if (!destAddress || !amount) { alert("Please fill out UPI ID and Amount!"); return; }
+            } else {
+                destAddress = document.getElementById('w-trc-addr').value.trim();
+                amount = document.getElementById('w-trc-amt').value;
+                if (!destAddress || !amount) { alert("Please fill out TRC20 Address and Amount!"); return; }
+            }
+
+            let finalMsg = `⚡ NEW SECURE WITHDRAWAL REQUEST ⚡\n\n👤 Client UID: ${myUID}\n💳 Payout Method: ${methodType}\n🎯 Destination: ${destAddress}\n💰 Total Amount: ${amount}\n\n🟢 Status: Request Forwarded from Web Panel`;
+            
+            window.open(`https://t.me/AgentJeet007?text=${encodeURIComponent(finalMsg)}`, '_blank');
+        }
+    </script>
+</body>
+  </html>
+  
